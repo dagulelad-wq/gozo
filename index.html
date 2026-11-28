@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gozo"></head><body><script>window.GOZO_V="27"</script><script src="lock.js"></script><script src="demo.js"></script><script src="shim.js"></script><script src="xfer.js"></script>
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#F2F3F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gozo"></head><body><script>window.GOZO_V="28"</script><script src="lock.js"></script><script src="demo.js"></script><script src="shim.js"></script><script src="xfer.js"></script>
 <title>Gozo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1095,15 +1095,34 @@ function cqDiffCats(ym){let jo=window.gzJo;if(!jo)return[];let cfg=fxCfg(jo.extr
  for(let k=1;k<=6;k++)ms.add(cqAdd(ym,-k));
  for(let t of all){let m=fxYm(t.date);if(m===ym)mon[t.category]=(mon[t.category]||0)+t.amount;else if(ms.has(m))base[t.category]=(base[t.category]||0)+t.amount}
  return Object.keys(mon).map(c=>{let a=(base[c]||0)/6;return{c,v:mon[c],a,d:mon[c]-a}}).filter(o=>o.a>0&&o.d>=150&&o.d/o.a>=.15).sort((a,b)=>b.d-a.d).slice(0,2)}
+function cqIncReg(){let jo=window.gzJo;if(!jo||!jo.data)return null;let ms=fxMonths(6),set=new Set(ms),src={};
+ for(let t of jo.data.incomeTransactions||[]){let m=fxYm(t.date);if(!set.has(m)||!(t.amount>0))continue;let k=t.merchant||t.category||"";let o=src[k]||(src[k]={sum:0,ms:new Set()});o.sum+=t.amount;o.ms.add(m)}
+ let reg=Object.entries(src).filter(([k,o])=>o.ms.size>=4).sort((a,b)=>b[1].sum-a[1].sum);if(!reg.length)return null;
+ let clean=n=>n.replace(/\s*\([^)]*$/,"").replace(/\s*·.*$/,"").replace(/[-\s]י$/,"").replace(/\s+בע\.?.*$/,"").trim();
+ return{monthly:reg.reduce((s,[k,o])=>s+o.sum,0)/6,names:[...new Set(reg.map(([k])=>clean(k)))],other:Object.keys(src).length-reg.length}}
+function cqPlanNeed(x,now){let r=[],sum=0;for(let g of x.goals||[]){if(!g.due||g.due<now||!(g.target>(g.saved||0)))continue;let mo=Math.max(1,cqDiff(now,g.due)),v=(g.target-(g.saved||0))/mo;sum+=v;r.push(g.name);(r.d||(r.d=[])).push({left:g.target-(g.saved||0),mo:mo})}
+ for(let pl of x.cqPlans||[]){if(pl.goalId||!(pl.amount>0)||pl.ym<now)continue;let mo=Math.max(1,cqDiff(now,pl.ym));sum+=pl.amount/mo;r.push(pl.emoji+" "+pl.name);(r.d||(r.d=[])).push({left:pl.amount,mo:mo})}
+ return sum>0?{v:Math.ceil(sum/100)*100,names:r,d:r.d||[]}:null}
+function CqInfo(p){let R=F.default,[o,setO]=R.useState(!1);
+ return R.createElement(R.Fragment,null,R.createElement("button",{type:"button",className:"fx-link tg-i","aria-expanded":o,onClick:()=>setO(!o)},o?"סגירה":"ⓘ איך חישבנו"),
+  o?R.createElement("div",{className:"tg-info"},
+   p.need?R.createElement("p",null,"🎯 כמה לשים בצד כל חודש כדי להגיע בזמן ל: "+p.need.names.join(", ")+"."):null,
+   p.inc?R.createElement("p",null,"🌱🌿🌳 אחוז מההכנסה הקבועה (כ-"+fxMoney(Math.round(p.inc.monthly/100)*100)+" בחודש): "+p.inc.names.slice(0,4).join(", ")+". רק מה שנכנס לפחות 4 מתוך 6 החודשים האחרונים. מילואים והעברות חד-פעמיות לא נספרו."):null,
+   p.avgC?R.createElement("p",null,"🔁 ממוצע "+(p.n===1?"הצ׳ק שסגרתם":p.n+" הצ׳קים האחרונים")+". אם נכנס בהם כסף חד-פעמי, הוא גבוה מהרגיל."):null):null)}
 function CqTarget(p){let R=F.default,x=p.extras||{},t=cqTgt(x),[ed,setEd]=R.useState(!1),[v,setV]=R.useState("");
- let cy=(x.cycles||[]).filter(c=>c.total>0),sug=cy.length?Math.round(cy.slice(-6).reduce((s,c)=>s+c.total,0)/Math.min(6,cy.length)/500)*500:0;
+ let cy=(x.cycles||[]).filter(c=>c.total>0).slice(-6),avgC=cy.length?Math.round(cy.reduce((s,c)=>s+c.total,0)/cy.length/500)*500:0;
  let why=cqWhy(x,p.now),hit=p.inYear.filter(c=>t&&c.total>=t).length,left=t?Math.max(0,t*12-p.total):0;
- if(ed||!t)return R.createElement("div",{className:"cq-tg cq-tg-ed"},R.createElement("b",null,t?"שינוי יעד הצ׳ק":"יעד לצ׳ק החודשי"),
-  R.createElement("p",{className:"cq-hint"},"כמה הייתם רוצים להפקיד כל חודש. יעד ברור עוזר לחסוך, וחודש מתחת ליעד הוא לא כישלון: לפעמים הכסף הלך בדיוק לאן שרציתם."),
-  R.createElement("span",{className:"money-input"},R.createElement("input",{type:"number",inputMode:"numeric",min:"0",step:"500",placeholder:sug?"למשל "+sug:"למשל 5000",value:v,onChange:e=>setV(e.target.value)}),R.createElement("span",null,"₪")),
-  sug?R.createElement("button",{type:"button",className:"fx-link",onClick:()=>setV(String(sug))},"לפי הממוצע שלכם: "+fxMoney(sug)):null,
-  R.createElement("div",{className:"cycle-actions"},R.createElement("button",{type:"button",className:"btn btn-primary btn-sm",onClick:()=>{let n=Math.round(Number(v)||0);p.actions.setCqTarget(n>0?{monthly:n}:null);setEd(!1);setV("")}},"שמירה"),
-   ed?R.createElement("button",{type:"button",className:"btn btn-quiet btn-sm",onClick:()=>setEd(!1)},"ביטול"):null,ed&&t?R.createElement("button",{type:"button",className:"fx-x",onClick:()=>{p.actions.setCqTarget(null);setEd(!1)}},"בלי יעד"):null));
+ if(ed||!t){let inc=cqIncReg(),need=cqPlanNeed(x,p.now),cur=Math.round(Number(v)||0),r100=n=>Math.round(n/100)*100;
+  let chips=[];if(need)chips.push({k:"need",em:need.names[0]&&/^\p{Extended_Pictographic}/u.test(need.names[0])?need.names[0].split(" ")[0]:"🎯",v:need.v,l:need.names.length>1?"ל-"+need.names.length+" התוכניות":(need.d[0]?"חסרים "+cqK(need.d[0].left)+" ל"+need.names[0].replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,"")+", "+need.d[0].mo+" חודשים":"")});
+  if(inc&&inc.monthly>0)[10,15,20].forEach(q=>chips.push({k:"i"+q,em:q===10?"🌱":q===15?"🌿":"🌳",v:r100(inc.monthly*q/100),l:q+"% מהמשכורות"}));
+  if(avgC)chips.push({k:"avg",em:"🔁",v:avgC,l:"כמו עד עכשיו"});
+  return R.createElement("div",{className:"cq-tg cq-tg-ed"},
+  R.createElement("div",{className:"tg-head"},R.createElement("b",null,"כמה נכתוב בצ׳ק כל חודש?"),R.createElement(CqInfo,{inc:inc,need:need,avgC:avgC,n:cy.length})),
+  R.createElement("div",{className:"tg-chips"},chips.map(c=>R.createElement("button",{key:c.k,type:"button",className:"tg-chip","aria-pressed":cur===c.v,onClick:()=>setV(String(c.v))},R.createElement("span",{className:"tg-em","aria-hidden":"true"},c.em),R.createElement("b",{className:"fx-amt"},fxMoney(c.v)),R.createElement("small",null,c.l)))),
+  R.createElement("span",{className:"money-input tg-in"},R.createElement("input",{type:"number",inputMode:"numeric",min:"0",step:"500","aria-label":"סכום משלכם",placeholder:"או סכום משלכם",value:v,onChange:e=>setV(e.target.value)}),R.createElement("span",null,"₪")),
+  cur>0?R.createElement("div",{className:"tg-cheque"},R.createElement("span",{className:"tg-ch-to"},"שלמו לפקודת: החיסכון שלנו"),R.createElement("span",{className:"tg-ch-amt fx-amt"},fxMoney(cur)),R.createElement("span",{className:"tg-ch-sub"},"בכל חודש · "+fxMoney(cur*12)+" בשנה")):null,
+  R.createElement("div",{className:"cycle-actions"},R.createElement("button",{type:"button",className:"btn btn-primary btn-sm",disabled:!(cur>0),onClick:()=>{p.actions.setCqTarget({monthly:cur});setEd(!1);setV("")}},"חותמים ✍️"),
+   ed?R.createElement("button",{type:"button",className:"btn btn-quiet btn-sm",onClick:()=>setEd(!1)},"ביטול"):null,ed&&t?R.createElement("button",{type:"button",className:"fx-x",onClick:()=>{p.actions.setCqTarget(null);setEd(!1)}},"בלי יעד"):null))}
  return R.createElement("div",{className:"cq-tg"},
   R.createElement("div",{className:"cq-tg-top"},R.createElement("span",null,"🎯 היעד שלנו: ",R.createElement("b",{className:"fx-amt"},fxMoney(t))," בחודש"),R.createElement("button",{type:"button",className:"fx-link",onClick:()=>{setV(String(t));setEd(!0)}},"שינוי")),
   why?R.createElement("span",{className:"cq-tg-why"},"בשביל ",R.createElement("b",null,(why.emoji?why.emoji+" ":"")+why.name)," ב"+CQ_ML[+why.ym.slice(5,7)-1]+(why.ym.slice(0,4)!==p.now.slice(0,4)?" "+why.ym.slice(0,4):"")):null,
@@ -1324,7 +1343,16 @@ react-dom/cjs/react-dom.production.min.js:
 .wk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.wk-m{display:flex;flex-direction:column;min-width:0}.wk-m small{color:var(--muted);font-size:12px}
 .cq-tg{display:flex;flex-direction:column;gap:3px;background:var(--surface-2);border-radius:14px;padding:10px 12px;margin:10px 0 4px;font-size:14px}
 .cq-tg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.cq-tg-why{color:var(--ink)}.cq-tg-s{color:var(--muted);font-size:13px}
-.cq-tg-ed{gap:8px}.cq-tg-ed .money-input{max-width:220px}.cq-tg-ed .fx-link{align-self:flex-start}
+.cq-tg-ed{gap:10px}.tg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.tg-i{font-size:13px}
+.tg-info{background:var(--surface);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--muted);line-height:1.5}.tg-info p{margin:4px 0}
+.tg-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg-chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s}
+.tg-chip b{font-size:16px}.tg-chip small{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.25}.tg-em{font-size:22px;line-height:1.1}
+.tg-chip[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--surface));transform:scale(1.03)}
+.tg-in{max-width:none!important}
+.tg-cheque{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:#FBF8EE repeating-linear-gradient(45deg,transparent 0 6px,rgba(180,170,130,.08) 6px 7px);border:1px solid #D9D0B4;color:#3b3320}
+.tg-ch-to{font-size:12px;opacity:.75}.tg-ch-amt{font-size:26px;font-weight:800;color:#0E7A43}.tg-ch-sub{font-size:12px;opacity:.75}
+.tg-opt{display:flex;flex-direction:column;gap:4px;background:var(--surface);border-radius:12px;padding:10px 12px}.tg-opt small,.tg-own small{color:var(--muted);font-size:12.5px;line-height:1.45}.tg-btns .tkc{font-family:inherit;font-size:14px;font-weight:600;padding:6px 12px}.tg-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.tg-own{display:flex;flex-direction:column;gap:4px}.cq-tg-ed .money-input{max-width:220px}.cq-tg-ed .fx-link{align-self:flex-start}
 .cqs-goal{display:block;flex:none;height:4px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:2px}.cqs-goal i{display:block;height:100%;background:#8FA3C7;border-radius:4px}.cqs-goal.hit i{background:#1FA463}
 .cqs-ok.hit{background:none!important;font-size:18px}
 .cq-gap{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
